@@ -1,81 +1,77 @@
-
-import { motion } from "motion/react";
 import {
   Lightbulb,
   ThumbsUp,
   CheckCircle2,
-  TrendingUp,
 } from "lucide-react";
 
-const summaryData = [
-  {
-    title: "Total Ideas",
-    value: "24",
-    description: "Ideas shared by your community",
-    icon: Lightbulb,
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
-    trend: "+12%",
-  },
-  {
-    title: "Total Votes",
-    value: "562",
-    description: "Votes from community members",
-    icon: ThumbsUp,
-    iconBg: "bg-teal-50",
-    iconColor: "text-primary-teal",
-    trend: "+18%",
-  },
-  {
-    title: "Completed",
-    value: "8",
-    description: "Ideas successfully completed",
-    icon: CheckCircle2,
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
-    trend: "+8%",
-  },
-];
+const SummaryCards = ({ ideas = [] }) => {
+  const totalIdeas = ideas.length;
 
-const SummaryCards = () => {
+  const totalVotes = ideas.reduce(
+    (total, idea) => total + idea.votes,
+    0
+  );
+
+  const completedIdeas = ideas.filter(
+    (idea) => idea.status === "Completed"
+  ).length;
+
+  const cards = [
+    {
+      title: "Total Ideas",
+      value: totalIdeas,
+      description: "Ideas shared by the community",
+      icon: Lightbulb,
+      iconStyle: "bg-teal-50 text-primary-teal",
+    },
+    {
+      title: "Total Votes",
+      value: totalVotes,
+      description: "Community votes received",
+      icon: ThumbsUp,
+      iconStyle: "bg-blue-50 text-blue-600",
+    },
+    {
+      title: "Completed",
+      value: completedIdeas,
+      description: "Ideas successfully delivered",
+      icon: CheckCircle2,
+      iconStyle: "bg-emerald-50 text-emerald-600",
+    },
+  ];
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {summaryData.map((item, index) => {
-        const Icon = item.icon;
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {cards.map((card) => {
+        const Icon = card.icon;
 
         return (
-          <motion.div
-            key={item.title}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: index * 0.1 }}
-            className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          <div
+            key={card.title}
+            className="rounded-2xl border border-teal-900/5 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md"
           >
             <div className="flex items-start justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  {card.title}
+                </p>
+
+                <h3 className="mt-2 text-3xl font-bold text-deep-teal">
+                  {card.value.toLocaleString()}
+                </h3>
+              </div>
+
               <div
-                className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.iconBg} ${item.iconColor}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-xl ${card.iconStyle}`}
               >
                 <Icon size={21} />
               </div>
-
-              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600">
-                <TrendingUp size={13} />
-                {item.trend}
-              </span>
             </div>
 
-            <p className="mt-5 text-sm font-medium text-slate-500">
-              {item.title}
+            <p className="mt-3 text-xs text-slate-400">
+              {card.description}
             </p>
-
-            <h2 className="mt-1 font-heading text-3xl font-extrabold text-deep-teal">
-              {item.value}
-            </h2>
-
-            <p className="mt-2 text-xs text-slate-400">
-              {item.description}
-            </p>
-          </motion.div>
+          </div>
         );
       })}
     </div>
